@@ -1,0 +1,137 @@
+/* static/style.css
+   Replace/add to your project as-is. Uses CSS variables for theme control.
+*/
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+:root{
+  --bg: #eef6fb;
+  --card: #ffffff;
+  --primary: #0078d7;
+  --accent: #00b4d8;
+  --muted: #6b7280;
+  --sidebar: #07213a;
+  --glass: rgba(255,255,255,0.65);
+  --radius: 14px;
+  --shadow-lg: 0 10px 30px rgba(2,6,23,0.12);
+  --chat-user: linear-gradient(135deg,var(--primary),#0b78d0);
+  --chat-bot: #f4f8fb;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:'Poppins',sans-serif;background:var(--bg);color:#0b1b2b;}
+
+/* Topbar */
+.topbar{
+  height:64px;
+  background:linear-gradient(90deg, var(--sidebar), #123053);
+  color:#fff;
+  display:flex;align-items:center;justify-content:space-between;padding:0 20px;
+  box-shadow:var(--shadow-lg);
+  position:sticky;top:0;z-index:50;
+}
+.theme-toggle{cursor:pointer;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.06);font-weight:600}
+
+/* App layout */
+.app-container{display:flex;height:calc(100vh - 64px);overflow:hidden}
+.sidebar{
+  width:320px;background:linear-gradient(180deg,var(--sidebar),#0b2b45);color:#fff;padding:12px;
+  display:flex;flex-direction:column;gap:12px;border-right:1px solid rgba(255,255,255,0.04);
+}
+.sidebar-header{font-weight:700;padding:8px 12px}
+.search-box{display:flex;align-items:center;background:rgba(255,255,255,0.04);padding:8px;border-radius:12px}
+.search-box input{flex:1;border:0;background:transparent;color:#fff;padding:6px 8px}
+.chat-list{overflow:auto;flex:1;padding:8px}
+.chat-list-item{
+  display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:12px;margin-bottom:8px;
+  transition:transform .15s, background .15s;
+}
+.chat-list-item:hover{transform:translateX(6px);background:rgba(255,255,255,0.03)}
+.chat-list-item.active{background:rgba(255,255,255,0.06);box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+.new-chat{padding:10px;border-radius:12px;text-align:center;background:linear-gradient(90deg,#0b5ed7,#0aa3d7);cursor:pointer;font-weight:600}
+
+
+/* === Make Upload button match New Chat === */
+.upload-section {
+  padding: 14px;
+  text-align: center;
+  border-top: 1px solid #1b3a57; /* keep your current border */
+}
+
+.upload-btn {
+  display: inline-block;
+  width: 100%; /* fits nicely in sidebar */
+  max-width: 240px;
+  background: linear-gradient(90deg, #0b5ed7, #0aa3d7);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s;
+  box-shadow: 0 6px 16px rgba(11, 27, 43, 0.12);
+}
+
+.upload-btn:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 10px 26px rgba(11, 27, 43, 0.18);
+}
+
+.upload-btn:active {
+  transform: scale(0.98);
+  opacity: 0.95;
+}
+
+
+
+/* Toast notification styling */
+.toast {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background: linear-gradient(90deg, #0b5ed7, #0aa3d7);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(20px);
+  transition: all 0.4s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* Chat area */
+.chat-window{flex:1;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--bg),#f7fbff);padding:16px}
+.chat-header{background:transparent;padding:8px 12px;font-weight:700;color:#0b1b2b}
+.chat-messages{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:70%;padding:12px 16px;border-radius:18px;line-height:1.45;word-break:break-word;box-shadow:0 6px 18px rgba(2,6,23,0.05)}
+.user-msg{margin-left:auto;background:var(--chat-user);color:#fff;border-bottom-right-radius:6px}
+.bot-msg{margin-right:auto;background:var(--chat-bot);color:var(--muted);border-bottom-left-radius:6px}
+.timestamp{font-size:11px;color:var(--muted);margin-top:6px;text-align:right}
+
+/* Input */
+.chat-input{display:flex;gap:10px;padding:12px;background:transparent;align-items:center;border-top:1px solid rgba(11,27,43,0.04)}
+.chat-input input{flex:1;padding:12px 16px;border-radius:30px;border:1px solid #dbe9f5;background:#fff;box-shadow:0 6px 18px rgba(11,27,43,0.03)}
+.chat-input button{padding:12px 18px;border-radius:30px;border:none;background:var(--primary);color:#fff;font-weight:600;cursor:pointer;transition:transform .12s}
+.chat-input button:hover{transform:scale(1.03)}
+
+/* Option buttons (quick replies) */
+.option-btn{margin:6px 6px 0 0;padding:8px 12px;border-radius:999px;border:none;background:#e6f4ff;color:#0b1b2b;cursor:pointer;font-weight:600}
+
+/* Responsive */
+@media (max-width:900px){
+  .sidebar{width:100%;height:140px;flex-direction:row;overflow:auto;padding:8px}
+  .app-container{flex-direction:column;height:100vh}
+  .chat-window{height:calc(100vh - 140px - 64px)}
+}
+
+/* Small helpers */
+.logo-small{width:44px;height:44px;border-radius:10px;object-fit:cover}

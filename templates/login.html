@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>University Chatbot Login</title>
+  <link rel="icon" href="{{ url_for('static', filename='logo.png') }}">
+
+  <!-- Font and Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    :root {
+      --primary: #004aad;
+      --accent: #0078d7;
+      --background: linear-gradient(135deg, #004aad, #0078d7);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --text-color: #222;
+      --shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: var(--background);
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Subtle animated gradient background */
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    body {
+      background-size: 200% 200%;
+      animation: gradientShift 8s ease infinite;
+    }
+
+    .login-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      width: 370px;
+      padding: 40px 32px 30px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 1.8rem;
+      margin-bottom: 25px;
+      letter-spacing: 0.3px;
+    }
+
+    input {
+      width: 80%;
+      padding: 12px 14px;
+      border: 1px solid #d0d0d0;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      background: #f9fafc;
+      font-size: 15px;
+      transition: all 0.25s ease;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 8px rgba(0, 74, 173, 0.3);
+      background: #fff;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      letter-spacing: 0.4px;
+    }
+
+    button:hover {
+      background: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 74, 173, 0.3);
+    }
+
+    .signup-link {
+      margin-top: 18px;
+      font-size: 0.95rem;
+      color: #333;
+    }
+
+    .signup-link a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .signup-link a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .footer {
+      margin-top: 25px;
+      font-size: 12.5px;
+      color: #666;
+    }
+
+    /* Input icons for better UX */
+    .input-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .input-wrapper i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #888;
+      font-size: 14px;
+    }
+
+    .input-wrapper input {
+      padding-left: 40px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-card">
+    <h2>MIT ADT Chatbot</h2>
+    <form method="POST" action="/login">
+      <div class="input-wrapper">
+        <i class="fa fa-envelope"></i>
+        <input type="email" name="email" placeholder="Enter your email" required>
+      </div>
+      <div class="input-wrapper">
+        <i class="fa fa-lock"></i>
+        <input type="password" name="password" placeholder="Enter your password" required>
+      </div>
+      <button type="submit">Login</button>
+    </form>
+
+    <div class="signup-link">
+      <p>Don’t have an account? <a href="{{ url_for('signup') }}">Sign Up</a></p>
+    </div>
+
+    <div class="footer">
+      <p>© 2025 MIT ADT University | All Rights Reserved</p>
+    </div>
+  </div>
+</body>
+</html>

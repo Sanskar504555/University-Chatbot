@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MIT ADT Chatbot</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #e9f2f7;
+      --sidebar-bg: #0d1b2a;
+      --topbar-bg: #1b263b;
+      --chat-user-bg: #1d4e89;
+      --chat-bot-bg: #f0f4f8;
+      --text-color: #0d1b2a;
+      --sidebar-hover: #1b3a57;
+    }
+    [data-theme="dark"] {
+      --bg-color: #121212;
+      --sidebar-bg: #1f1f2e;
+      --topbar-bg: #14142b;
+      --chat-user-bg: #0d6efd;
+      --chat-bot-bg: #2a2a3c;
+      --text-color: #e0e0e0;
+      --sidebar-hover: #33334d;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100%;
+      background: var(--bg-color);
+      color: var(--text-color);
+      overflow: hidden;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* --- Welcome Screen --- */
+    #welcomeScreen {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #ffffff;
+      color: #0d1b2a;
+      text-align: center;
+      animation: fadeIn 1s ease;
+    }
+    #welcomeScreen h1 {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+    #welcomeScreen p {
+      font-size: 18px;
+      max-width: 500px;
+      margin-bottom: 25px;
+      color: #444;
+    }
+    #startBtn {
+      background: #0d6efd;
+      border: none;
+      color: white;
+      padding: 12px 30px;
+      border-radius: 25px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    #startBtn:hover {
+      background: #0b5ed7;
+      transform: scale(1.05);
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    /* --- Chatbot Styles (unchanged) --- */
+    .topbar { height: 60px; background: var(--topbar-bg); color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; font-size: 20px; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,0.2);}
+    .theme-toggle { cursor: pointer; font-size: 14px; padding: 5px 12px; border-radius: 8px; background: #0d6efd; color: #fff; transition: all 0.3s ease;}
+    .theme-toggle:hover { background: #0b5ed7; transform: scale(1.05); }
+
+    .app-container { display: none; height: calc(100vh - 60px); }
+
+    .sidebar { width: 300px; background: var(--sidebar-bg); color: #fff; display: flex; flex-direction: column; border-right: 2px solid #1b3a57; }
+    .sidebar-header { padding: 15px; font-size: 16px; font-weight: 600; border-bottom: 1px solid #1b3a57; }
+    .chat-list { flex: 1; overflow-y: auto; }
+    .chat-list-item { padding: 12px 18px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1b3a57; border-radius: 0 20px 20px 0; transition: 0.3s; }
+    .chat-list-item:hover { background: var(--sidebar-hover); transform: translateX(5px); }
+    .delete-btn { color: #ff6b6b; cursor: pointer; transition: 0.2s; }
+    .delete-btn:hover { transform: scale(1.2); }
+
+    .new-chat { padding: 14px; text-align: center; font-weight: 500; background: var(--topbar-bg); cursor: pointer; border-top: 1px solid #1b3a57; transition: 0.3s; }
+    .new-chat:hover { background: #1b3a57; transform: scale(1.02); }
+
+    .chat-window { flex: 1; display: flex; flex-direction: column; background: var(--bg-color); }
+    .chat-header { background: #f0f4f8; padding: 15px; font-weight: 600; font-size: 18px; border-bottom: 1px solid #ced4da; }
+    .chat-messages { flex: 1; padding: 20px; overflow-y: auto; scroll-behavior: smooth; }
+
+    .msg { margin-bottom: 14px; max-width: 70%; padding: 14px 18px; border-radius: 20px; line-height: 1.5; position: relative; word-wrap: break-word; white-space: pre-line; }
+    .user-msg { background: var(--chat-user-bg); color: white; margin-left: auto; }
+    .bot-msg { background: var(--chat-bot-bg); color: var(--text-color); margin-right: auto; }
+    .timestamp { font-size: 10px; color: #6c757d; margin-top: 4px; text-align: right; }
+
+    .chat-input { display: flex; padding: 15px; background: #f0f4f8; border-top: 1px solid #ced4da; }
+    .chat-input input { flex: 1; border-radius: 25px; border: 1px solid #ced4da; padding: 12px 18px; margin-right: 10px; }
+    .chat-input button { border-radius: 25px; padding: 12px 20px; }
+
+    .typing { font-style: italic; color: #6c757d; margin-bottom: 12px; animation: blink 1.2s infinite; }
+    @keyframes blink { 0%,100%{opacity:1;}50%{opacity:0.4;} }
+
+    .option-btn { margin: 4px; padding: 6px 10px; border-radius: 18px; border: none; background: #0d6efd; color: #fff; cursor: pointer; font-size: 13px; }
+    .option-btn:hover { transform: scale(1.05); background: #0b5ed7; }
+  </style>
+</head>
+<body data-theme="light">
+
+ <!-- Welcome Screen -->
+<div id="welcomeScreen" style="
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #0d1b2a, #1b263b, #415a77);
+  color: #fff;
+  text-align: center;
+  z-index: 9999;
+  animation: fadeIn 1s ease-in-out;">
+  
+  {% raw %}
+<img src='{{ url_for("static", filename="logo.png") }}' alt="University Logo">
+{% endraw %}
+
+  
+  <h1 style="font-size: 36px; font-weight: 700; letter-spacing: 1px; margin-bottom: 15px;">
+    🎓 Welcome to MIT ADT Chatbot
+  </h1>
+  
+  <p style="font-size: 16px; max-width: 600px; line-height: 1.6; color: #e0e0e0; margin-bottom: 30px;">
+    Your personal AI assistant for university information — admissions, fees, courses, and more. 
+    Get answers instantly and explore everything MIT ADT has to offer!
+  </p>
+
+  <button id="startBtn" style="
+    background: #00b4d8;
+    border: none;
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0,180,216,0.3);
+  ">
+    🚀 Start Chat
+  </button>
+</div>
+
+<style>
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes popIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+#startBtn:hover {
+  background: #0096c7;
+  transform: scale(1.05);
+  box-shadow: 0 4px 16px rgba(0,150,199,0.4);
+}
+
+/* ===== Scrollbar Styling (minimal, modern) ===== */
+
+/* Sidebar scrollbar */
+.sidebar {
+  overflow-y: auto;               /* enable vertical scroll */
+  scrollbar-width: thin;          /* for Firefox */
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent; /* Firefox scrollbar colors */
+}
+
+/* WebKit browsers (Chrome, Edge, Safari) */
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  transition: background 0.3s;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Optional: chat messages scroll styling */
+.chat-messages {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.3) transparent;
+}
+
+.chat-messages::-webkit-scrollbar {
+  width: 8px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 10px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+</style>
+
+<script>
+  // Hide welcome screen and show chatbot when "Start Chat" is clicked
+  document.addEventListener("DOMContentLoaded", () => {
+    const startBtn = document.getElementById("startBtn");
+    const welcomeScreen = document.getElementById("welcomeScreen");
+    const chatApp = document.getElementById("chatApp");
+
+    startBtn.addEventListener("click", () => {
+      welcomeScreen.style.opacity = "0";
+      setTimeout(() => {
+        welcomeScreen.style.display = "none";
+        chatApp.style.display = "flex";
+      }, 600);
+    });
+  });
+</script>
+
+  <!-- Chatbot Interface -->
+  <div class="topbar" id="chatTopbar" style="display:none;">
+    🎓 MIT ADT Chatbot
+    <div class="theme-toggle" onclick="toggleTheme()">Toggle Dark/Light</div>
+  </div>
+
+  <div class="app-container" id="chatApp">
+  <div class="sidebar">
+    <div class="sidebar-header">💬 Chats</div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="new-chat" onclick="newChat()">➕ New Chat</div>
+
+    <!-- Upload Button -->
+    <div class="upload-section" style="padding: 14px; text-align: center; border-top: 1px solid #1b3a57;">
+      <form id="uploadForm" action="/upload_dataset" method="POST" enctype="multipart/form-data">
+        <label for="fileUpload" class="upload-btn" style="display:inline-block;">
+     <i class="fa fa-upload" aria-hidden="true" style="margin-right:8px;"></i>
+          Upload Dataset
+        </label>
+
+        <input type="file" id="fileUpload" name="file" accept=".csv" style="display:none;" 
+               onchange="handleUpload()">
+      </form>
+    </div>
+  </div>
+
+  <div class="chat-window">
+    <div class="chat-header" id="chatTitle">University Chatbot</div>
+    <div class="chat-messages" id="messages"></div>
+    <div class="chat-input">
+      <input type="text" id="messageInput" placeholder="Type your message..." 
+             onkeypress="if(event.key==='Enter'){sendMessage()}">
+      <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+</div>
+
+
+    </div>
+
+    <div class="chat-window">
+      <div class="chat-header" id="chatTitle">University Chatbot</div>
+      <div class="chat-messages" id="messages"></div>
+      <div class="chat-input">
+        <input type="text" id="messageInput" placeholder="Type your message..." onkeypress="if(event.key==='Enter'){sendMessage()}">
+        <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Welcome screen toggle
+    document.getElementById("startBtn").addEventListener("click", ()=> {
+      document.getElementById("welcomeScreen").style.display="none";
+      document.getElementById("chatTopbar").style.display="flex";
+      document.getElementById("chatApp").style.display="flex";
+    });
+
+    // Simulated login form submit handler (if login form exists on same page)
+    const loginForm = document.getElementById("loginForm");
+    if(loginForm){
+      loginForm.addEventListener("submit", async function(e){
+        e.preventDefault();
+        const formData = new FormData(this);
+        const response = await fetch("/login", {method:"POST", body:formData});
+        const text = await response.text();
+        if(text.includes("Invalid credentials")) alert("Invalid credentials");
+        else document.getElementById("startBtn").click(); // proceed to welcome/chat
+      });
+    }
+
+    let chats = JSON.parse(localStorage.getItem("chats")) || {};
+    let currentChatId = null;
+
+    function toggleTheme(){ document.body.dataset.theme = document.body.dataset.theme==="light"?"dark":"light"; }
+    function loadChatList(){
+      const chatList=document.getElementById("chatList");
+      chatList.innerHTML="";
+      for(let id in chats){
+        let div=document.createElement("div");
+        div.className="chat-list-item";
+        div.innerHTML=`<span onclick="loadChat('${id}')">${chats[id].title||"New Chat"}</span>
+                       <span class="delete-btn" onclick="deleteChat(event,'${id}')">🗑</span>`;
+        chatList.appendChild(div);
+      }
+    }
+
+    function loadChat(id){
+      currentChatId=id;
+      const chat=chats[id];
+      document.getElementById("chatTitle").textContent=chat.title||"University Chatbot";
+      const messagesDiv=document.getElementById("messages");
+      messagesDiv.innerHTML="";
+      chat.messages.forEach(m=>addMessage(m.text,m.sender,false,m.time));
+    }
+
+    function newChat(){
+      const id=Date.now().toString();
+      chats[id]={title:"New Chat",messages:[]};
+      currentChatId=id;
+      saveChats(); loadChatList(); loadChat(id);
+    }
+
+    function sendMessage(){
+      const input=document.getElementById("messageInput");
+      const msg=input.value.trim();
+      if(!msg||!currentChatId) return;
+
+      if(chats[currentChatId].messages.length===0)
+        chats[currentChatId].title=msg.length>25?msg.slice(0,25)+"...":msg;
+
+      addMessage(msg,"user",true);
+      input.value="";
+
+      const messagesDiv=document.getElementById("messages");
+      const typingDiv=document.createElement("div");
+      typingDiv.className="typing";
+      typingDiv.textContent="Bot is typing...";
+      messagesDiv.appendChild(typingDiv);
+      messagesDiv.scrollTop=messagesDiv.scrollHeight;
+
+      fetch("/get",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({message:msg})
+      })
+      .then(res=>res.json())
+      .then(data=>{
+        typingDiv.remove();
+        const reply=data.reply||data.response||"Sorry, I didn't get that.";
+        addBotMessage(reply,data.options);
+      })
+      .catch(err=>{
+        console.error(err);
+        typingDiv.remove();
+        addBotMessage("⚠️ Error: Unable to get a response from the server.");
+      });
+    }
+
+    function addMessage(text,sender,save=true,time=null){
+      const messagesDiv=document.getElementById("messages");
+      const msgDiv=document.createElement("div");
+      msgDiv.className="msg "+(sender==="user"?"user-msg":"bot-msg");
+      msgDiv.textContent=text;
+      const timestamp=document.createElement("div");
+      timestamp.className="timestamp";
+      timestamp.textContent=time||new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      msgDiv.appendChild(timestamp);
+      messagesDiv.appendChild(msgDiv);
+      messagesDiv.scrollTop=messagesDiv.scrollHeight;
+      if(save&&currentChatId){
+        chats[currentChatId].messages.push({text,sender,time:timestamp.textContent});
+        saveChats();
+        loadChatList();
+      }
+    }
+
+    function addBotMessage(text,options=null){
+      addMessage(text,"bot");
+      if(options){
+        const messagesDiv=document.getElementById("messages");
+        const optionDiv=document.createElement("div");
+        optionDiv.style.marginTop="10px";
+        for(let key in options){
+          const btn=document.createElement("button");
+          btn.textContent=key;
+          btn.className="option-btn";
+          btn.onclick=()=>{addMessage(key,"user",true);addBotMessage(options[key]);};
+          optionDiv.appendChild(btn);
+        }
+        messagesDiv.appendChild(optionDiv);
+        messagesDiv.scrollTop=messagesDiv.scrollHeight;
+      }
+    }
+
+    function deleteChat(e,id){
+      e.stopPropagation();
+      if(confirm("Delete this chat?")){
+        delete chats[id];
+        saveChats();
+        loadChatList();
+        const keys=Object.keys(chats);
+        if(keys.length>0) loadChat(keys[0]); else newChat();
+      }
+    }
+
+    function saveChats(){ localStorage.setItem("chats",JSON.stringify(chats)); }
+
+    if(Object.keys(chats).length===0) newChat(); else{loadChatList(); loadChat(Object.keys(chats)[0]);}
+  function handleUpload() {
+  const form = document.getElementById('uploadForm');
+  const label = document.querySelector('.upload-btn');
+  label.textContent = "⏳ Uploading...";
+  label.style.opacity = "0.7";
+  form.submit();
+}
+
+ function handleUpload() {
+  const fileInput = document.getElementById("fileUpload");
+  const file = fileInput.files[0];
+  const label = document.querySelector(".upload-btn");
+
+  if (!file) return alert("⚠️ Please select a file first.");
+
+  label.textContent = "⏳ Uploading...";
+  label.style.opacity = "0.7";
+
+  const formData = new FormData();
+  formData.append("file", file);
+
+  fetch("/upload_dataset", {
+    method: "POST",
+    body: formData
+  })
+  .then(res => res.json())
+  .then(data => {
+    label.textContent = "📂 Upload Student Dataset";
+    label.style.opacity = "1";
+
+    // Toast notification
+    const toast = document.createElement("div");
+    toast.textContent = data.message;
+    toast.style.position = "fixed";
+    toast.style.bottom = "20px";
+    toast.style.right = "20px";
+    toast.style.background = data.status === "success" ? "#198754" : "#dc3545";
+    toast.style.color = "#fff";
+    toast.style.padding = "12px 18px";
+    toast.style.borderRadius = "8px";
+    toast.style.boxShadow = "0 4px 12px rgba(0,0,0,0.2)";
+    toast.style.fontWeight = "600";
+    toast.style.zIndex = "9999";
+    document.body.appendChild(toast);
+
+    setTimeout(() => toast.remove(), 2500);
+  })
+  .catch(err => {
+    console.error(err);
+    alert("⚠️ Error uploading file. Check console.");
+  });
+}
+
+  </script>
+</body>
+</html>
